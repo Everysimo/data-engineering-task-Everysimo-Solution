@@ -1,0 +1,17 @@
+.venv/
+ENV/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.git/
+.gitignore
+.coverage
+.vscode/
+tests/
+testdata/
+io_test.go
+go.mod
+*.md

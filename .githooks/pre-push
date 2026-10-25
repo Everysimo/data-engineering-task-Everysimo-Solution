@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Git pre-push hook: verifies io_test.go before sending commits to remote
+
+# Determine python executable (prefer local virtualenv if present)
+if [ -f "./.venv/Scripts/python.exe" ]; then
+    PYTHON_EXEC="./.venv/Scripts/python.exe"
+elif [ -f "./.venv/bin/python" ]; then
+    PYTHON_EXEC="./.venv/bin/python"
+elif command -v python3 >/dev/null 2>&1; then
+    PYTHON_EXEC="python3"
+else
+    PYTHON_EXEC="python"
+fi
+
+"$PYTHON_EXEC" scripts/run_io_test.py
+exit $?
