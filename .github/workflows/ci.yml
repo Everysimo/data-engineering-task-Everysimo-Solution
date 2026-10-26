@@ -1,0 +1,56 @@
+name: Contract Tests (io_test.go)
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  io-test:
+    name: Verify io_test.go Contract
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Application
+        run: |
+          python -m pip install --upgrade pip
+          pip install .
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "stable"
+          cache: true
+
+      - name: Start FastAPI Server
+        run: |
+          python -m uvicorn converter.api.main:app --app-dir src --host 127.0.0.1 --port 8080 &
+
+      - name: Wait for Server Readiness (/health)
+        run: |
+          python -c '
+          import urllib.request, time, sys
+          url = "http://127.0.0.1:8080/health"
+          for _ in range(30):
+              try:
+                  with urllib.request.urlopen(url, timeout=1.0) as resp:
+                      if resp.status == 200:
+                          print("Server is healthy and responding on http://127.0.0.1:8080")
+                          sys.exit(0)
+              except Exception:
+                  time.sleep(0.5)
+          sys.exit("Timed out waiting for FastAPI server on port 8080")
+          '
+
+      - name: Execute io_test.go Contract Tests
+        run: go test -v .

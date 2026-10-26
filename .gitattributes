@@ -1,0 +1,3 @@
+# Ensure Git hooks and shell scripts always use LF line endings on all OS (Windows, Linux, macOS)
+.githooks/* text eol=lf
+*.sh text eol=lf
