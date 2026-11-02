@@ -1,8 +1,11 @@
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Final
+
+ITEM_NODE: Final[dict[str, Any]] = {"item": True}
+_ITEM_DICT = ITEM_NODE
 
 
-@dataclass
+@dataclass(slots=True)
 class Node:
     """Represents a node within the hierarchical tree structure."""
 
@@ -16,7 +19,7 @@ class Node:
             dict[str, Any]: Dictionary representation of the current node.
         """
         if self.is_item:
-            return {"item": True}
+            return ITEM_NODE
 
         return {
             "children": {
