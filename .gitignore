@@ -19,7 +19,6 @@ ENV/
 .coverage
 htmlcov/
 *.log
-tests/
 
 # IDE
 .idea/

@@ -1,3 +1,2 @@
-from converter.api.routes import converter, health
+"""API route modules."""
 
-__all__ = ["converter", "health"]

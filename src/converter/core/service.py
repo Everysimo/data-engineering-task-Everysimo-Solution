@@ -86,29 +86,6 @@ def _validate_normalized_columns(columns: Sequence[str]) -> list[str]:
     return [level for level in LEVEL_COLUMNS if level in cols_set]
 
 
-def validate_header(fieldnames: Sequence[str] | None) -> list[str]:
-    """Validate CSV header columns according to payload rules.
-
-    Validation rules:
-        - At least 'level_1' must be present.
-        - 'level_2' is required if 'level_3' is present; otherwise optional.
-        - 'level_3' is optional.
-        - Extra, empty or duplicate columns are not allowed.
-        - 'item_id' must always be present.
-
-    Args:
-        fieldnames: Column names as read from the first CSV record.
-
-    Returns:
-        list[str]: Ordered hierarchy level keys (e.g. ['level_1', 'level_2']).
-
-    Raises:
-        InvalidHierarchyError: If headers do not match the expected schema.
-    """
-    columns = _normalize_header_columns(fieldnames)
-    return _validate_normalized_columns(columns)
-
-
 def _resolve_header_layout(fieldnames: Sequence[str] | None) -> HeaderLayout:
     """Validate header once and return its resolved column layout."""
     columns = _normalize_header_columns(fieldnames)
@@ -136,10 +113,11 @@ def _parse_row(
     if not item_id:
         raise InvalidHierarchyError(f"missing required value for '{ITEM_ID_COLUMN}'.")
 
-    if not row[layout.level_indices[0]].strip():
+    levels = extract_valid_levels(row[i] for i in layout.level_indices)
+    if not levels:
         raise InvalidHierarchyError(f"missing required value for '{REQUIRED_LEVEL_COLUMN}'.")
 
-    return extract_valid_levels(row[i] for i in layout.level_indices), item_id
+    return levels, item_id
 
 
 def _key_collision_message(key: str) -> str:

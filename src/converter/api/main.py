@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
-from converter.api.routes import converter, health
+from converter.api.routes.converter import router as converter_router
+from converter.api.routes.health import router as health_router
 
 app = FastAPI(
     title="CSV to JSON Hierarchy Converter",
@@ -16,9 +17,7 @@ app = FastAPI(
         "| GET | `/health` | Service health check |"
     ),
     version="1.0.0",
-    docs_url="/docs",
-    redoc_url="/redoc",
 )
 
-app.include_router(converter.router)
-app.include_router(health.router)
+app.include_router(converter_router)
+app.include_router(health_router)

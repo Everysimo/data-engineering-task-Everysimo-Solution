@@ -9,7 +9,7 @@ This Pull Request optimizes and refactors the `POST /` CSV-to-JSON hierarchy con
 - **Zero-Copy Direct-Dict Tree Construction**: Builds the target `{"children": ...}` dictionary hierarchy directly during CSV row traversal (`_insert_item`), eliminating intermediate `Node` wrapper allocations and the recursive `root.to_dict()` pass.
 - **Singleton Leaf Flyweight & Pointer-Identity Collision Checks**: Reuses a single module-level immutable leaf dictionary (`ITEM_NODE = {"item": True}`) across all leaves and detects item/category collisions in `O(1)` via C-pointer identity comparison (`child is ITEM_NODE`).
 - **Pre-Computed `HeaderLayout` Indexing**: Validates and normalizes header columns in a single pass (`_resolve_header_layout`), encapsulating resolved indices in an immutable `HeaderLayout(NamedTuple)` and parsing rows via C-backed `csv.reader` instead of per-row `csv.DictReader` dicts.
-- **Clean Code Pipeline Decomposition**: Separates byte chunking, UTF-8 decoding, CSV row iteration, header resolution, row validation, and tree insertion into small, single-responsibility functions with zero `nonlocal` mutable state.
+
 - **100% Deterministic `400 Bad Request` Guarantees**: Validates UTF-8 encoding, schema rules, row structure, and global cross-chunk key collisions across the complete stream before committing HTTP response headers.
 
 ---
