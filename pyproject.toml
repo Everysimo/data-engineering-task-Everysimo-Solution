@@ -1,0 +1,26 @@
+[project]
+name = "converter"
+version = "1.0.0"
+description = "HTTP service converting a flat CSV hierarchy into a nested JSON tree."
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest",
+    "psutil",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "PIE", "PLW"]
